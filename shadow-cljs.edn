@@ -1,0 +1,15 @@
+{:deps true
+ :source-paths ["src" "test"]
+ :dev-http {8080 "resources/public"}
+ :builds
+ {:app {:target :browser
+        :output-dir "resources/public/js"
+        :asset-path "/js"
+        :modules {:main {:entries [tldraw.core]}}
+        :devtools {:watch-dir "resources/public"}}
+  :test {:target :node-test
+         :output-to "out/test.js"
+         :source-paths ["src" "test"]
+         :entries [tldraw.state-test tldraw.geometry-test
+                   tldraw.machine-test tldraw.store-test]
+         :autorun true}}}
