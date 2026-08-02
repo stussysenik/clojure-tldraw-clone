@@ -1,0 +1,34 @@
+{
+  "updated": "2026-07-31",
+  "branch": "main",
+  "task": "Factory ported from ~/Desktop/valoric (D1). CLAUDE.md (law), DOCS/FACTORY.md (mechanism, seven invariants), DOCS/DECISIONS.md, DOCS/READINGS.md, tasks/state.json + session.log, verify.sh. Four valoric mechanisms deliberately not ported (D7): scholar/teacher/student split, night runner, waves, cost accounting. The gate found two real defects on its first run: (1) shadow-cljs.edn had :source-paths inside the :test build, which is invalid under :deps true, so the test build never compiled and the suite had been red and invisible; fixed by moving test on to a :test alias in deps.edn. (2) node_modules was absent so uix/core could not resolve react; fixed by npm install. With both fixed the release build is GREEN and the test suite is RED at 14 failures / 80 assertions / 24 tests, concentrated in geometry and machine. The failures are recorded, not fixed — classifying them is unit 1. NOT STAGED, NOT COMMITTED: Claude never commits in an attended session.",
+  "gates": {
+    "build": "passed 2026-07-31 — npx shadow-cljs release app compiles clean",
+    "tests": "RED 2026-07-31 — 24 tests, 80 assertions, 14 failures, 0 errors. Bulk in tldraw.geometry-test and tldraw.machine-test; tldraw.state-test has one (commit-clears-future); tldraw.store-test is green. Was previously invisible: the :test build did not compile.",
+    "lint": "NOT PROVEN — clj-kondo is not installed on this machine; .clj-kondo/ config is unused",
+    "face": "NOT PROVEN — no visual gate is self-certifiable; filed as a REVIEW sitting",
+    "expr_agreement": "NOT WRITTEN — the CPU/GPU agreement gate (D6) has nothing to gate yet; no Expr type exists"
+  },
+  "blocked": false,
+  "next": [
+    "1. Classify the 14 test failures (Q2): for each, decide whether the implementation is wrong or the test was written against an older shape. Record the verdict per test in session.log. Do not fix in the same unit as classifying.",
+    "2. Fix the class of failure that classification found to be implementation bugs. Red/green each: prove the repro fails first. Machine transitions (send does not transition, entry actions do not run) are the highest value — machine.cljs is the thesis in miniature and a broken interpreter undercuts D2.",
+    "3. Fix or delete the tests that classification found to be stale. A deleted stale test is a legitimate outcome; a quietly weakened assertion is not.",
+    "4. Only once tests are green: the :w spike (D3). Add Expr = number | [:+ Expr Expr] | [:* Expr Expr] | [:ref shape-id :w], an eval-expr with a memo table, and make the rectangle tool able to write [:ref other :w]. Every other field stays a plain double. ~100 LOC. The unit's output is a verdict on the leaf set, not a feature."
+  ],
+  "parked": [
+    { "sitting": "DECIDE", "item": "D2 — is this repo a representation study or an actual tldraw clone? Everything in next[] item 4 and beyond assumes the former (Q1)." },
+    { "sitting": "DECIDE", "item": "D3, D4, D5, D6 — the research framing, SDF collapse claim, WebGL2-first target order, and the CPU/GPU agreement gate. All proposed, none agreed." },
+    { "sitting": "DECIDE", "item": "Q3 — does the demo become a standalone artifact or stay in this repo? Not answerable until the :w spike lands." },
+    { "sitting": "SCHOLAR", "item": "READINGS R1-R5 are all NOT READ: Apparatus, Fidget + Keeter SIGGRAPH 2020, Blender geometry nodes / Houdini VOPs, elm-ui, Sketchpad. R1 and R2 are the two that would most change D3's leaf set. Only R6 (WebGPU support) is verified." },
+    { "sitting": "REVIEW", "item": "The app has never been looked at in this session. npx shadow-cljs watch app, then localhost:8080. app-screenshot.png at repo root is from 2026-05-17 and may not reflect current state." }
+  ],
+  "carry": [
+    "The renderer outruns the tools: ui/shape.cljs renders ellipse, text, arrow and draw shapes, but tool-registry only holds :select, :draw-rect and :hand. Four renderers have no way to create their shape. Under D2 this is not a gap to fill by adding three tools — it is evidence that shape creation wants to be one parameterised thing.",
+    "Hit-testing is AABB-only: geometry.cljs has rect-contains? and shapes-at-point, no per-type test. An ellipse selects on its bounding box. This is the concrete thing D4 claims to delete rather than implement — do not write per-type hit-testing before D4 is decided.",
+    "export.cljs generates SVG per shape type with a case statement — a third place that switches on :type, alongside the renderer and (absent) hit-testing. Three switches on one discriminator is the symptom D2 predicts.",
+    "npm install was run this session; node_modules is now present and package-lock.json may have moved. Check git status before committing.",
+    "The 150k context ceiling (CLAUDE.md) is inherited from valoric's user direction, not independently derived here."
+  ],
+  "notes": "The factory is ported but unproven in use: it has run exactly one gate. The first real test of it is whether unit 1 can be picked up cold from these files alone, with no conversation history. If it cannot, FACTORY.md is the bug, per CLAUDE.md."
+}

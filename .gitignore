@@ -1,0 +1,10 @@
+# Build output — generated, never authored, never a source of truth.
+node_modules/
+out/
+resources/public/js/
+.shadow-cljs/
+.cpcache/
+.lsp/.cache/
+
+# Gate scratch
+/tmp/ctc_*.log
